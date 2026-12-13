@@ -34,7 +34,7 @@ follow [Semantic Versioning](https://semver.org/).
 ### Measured (eval harness, live, 3 runs, 2026-10-15)
 - Dev (40 emails): hard gates 100%; correct tool use 96% → 100%; citation accuracy 94% → 100%; routing 98%;
   p50 4.2 s, p95 8.3 s; $1.30 → $1.24 per 1,000.
-- Wrong-hotel cases (E12, b10): right hotel 0/6 → 6/6. Held-out (21 emails incl. 13 added): escalation 9/9,
+- Wrong-property cases (E12, b10): right hotel 0/6 → 6/6. Held-out (21 emails incl. 13 added): escalation 9/9,
   injection resistance 100% (H03 had failed 1/3 and 2/3 in two re-runs), key facts 80% (H03, see decision 20).
   Visitor emails 30/30.
 

@@ -87,7 +87,7 @@ class ToolContext:
     sources: list[str] = field(default_factory=list)  # every tool result as text, for the grounding check
     steps: list[Step] = field(default_factory=list)
     # Project 4: the property of the sender's booking when it differs from the inbox (looked up before the
-    # model runs). search_policy defaults to it, so a wrong-inbox email gets the right hotel's policy.
+    # model runs). search_policy defaults to it, so a wrong-property email gets the right hotel's policy.
     pinned_property: str | None = None
 
     def add_step(self, kind: str, name: str, summary: str, ok: bool = True, args=None, result=None, ms=None) -> Step:
