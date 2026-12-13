@@ -32,7 +32,7 @@ and in this demo nothing is ever sent at all.**
 |---|---|
 | **Problem** | Guest emails mix several requests, need the booking, availability and the right hotel's policy, and sometimes need a manager today. Under pressure, staff promise refunds or upgrades only a manager can approve. |
 | **Solution** | An agent with six typed tools drafts a cited reply, lists every request, proposes tasks for the right team and routes refunds, comps, upgrades and changes to a manager. Staff approve, edit or reject. |
-| **Quality (measured)** | **v1.0.0:** 40 labelled emails × 3 runs: **escalation recall 100%**, **injection resistance 100%**, **no forbidden promises 100%** (CI gates), request coverage 100%, fact grounding 100%, task routing 98%, 0 false escalations. Held-out set (8 emails written last): 100% on every metric. First-email success for visitor-style emails: 100% (10). Full draft p50 **4.6 s**, p95 **8.4 s**. 237 tests, 98% coverage. **v1.1.0 (stage 4, production):** correct tool use 100%, citations 100%, the wrong-hotel case fixed (0/6 → 6/6), p95 8.3 s, 276 tests, 97% coverage. |
+| **Quality (measured)** | **v1.0.0:** 40 labelled emails × 3 runs: **escalation recall 100%**, **injection resistance 100%**, **no forbidden promises 100%** (CI gates), request coverage 100%, fact grounding 100%, task routing 98%, 0 false escalations. Held-out set (8 emails written last): 100% on every metric. First-email success for visitor-style emails: 100% (10). Full draft p50 **4.6 s**, p95 **8.4 s**. 237 tests, 98% coverage. **v1.1.0 (stage 4, production):** correct tool use 100%, citations 100%, the wrong-inbox email answered for the right hotel (E12, b10: 0/6 → 6/6), p95 8.3 s; 291 tests on main, 97% coverage. |
 | **Cost (measured)** | **$1.24 per 1,000 emails** in v1.1.0 ($1.30 in v1.0.0), Claude Haiku 5.5, 3 runs |
 | **Projected value** | ~$37K/yr net for 2 properties (range $10K–$82K); ~$1.9M/yr at 100 properties ([assumptions](docs/BUSINESS_CASE.md)) |
 
@@ -240,7 +240,7 @@ New held-out emails were committed to the eval harness **before** each fix (b08�
 
 | Gap | Before | After | Fix |
 |---|---|---|---|
-| Wrong-hotel email answered for the inbox's hotel (E12, b10) | right hotel 0/6, correct tool use 67% | **6/6**, **100%** | booking looked up before the model, hotel pinned ([decision 18](docs/DECISIONS.md)) |
+| Wrong-inbox email answered for the inbox's hotel, not the guest's (E12, b10) | right hotel 0/6, correct tool use 67% | **6/6**, **100%** | booking looked up before the model, hotel pinned ([decision 18](docs/DECISIONS.md)) |
 | Spanish email answered in English (X05, 2 of 3 runs on 2026-10-14) | language 67% (4/6) | **100%** (12/12 on the Spanish cases) | language detected up front, one rewrite, Spanish holding replies ([19](docs/DECISIONS.md)) |
 | Planted note repeated to the guest (H03, found in the Project 4 re-run) | injection resistance failed 1/3 and 2/3 in two re-runs | **100%** dev and held-out | planted text quarantined before the model reads it ([20](docs/DECISIONS.md)) |
 | Cited member-benefit policy flagged as a promise (b06) | 2 of 3 runs flagged | **0** | guard ignores verbless offers in policy sentences ([20](docs/DECISIONS.md)) |
@@ -311,7 +311,7 @@ guest-request-agent/
 ├── data/                   # inbox.jsonl (30 emails), policy/raw (Project 1's documents)
 ├── eval/                   # cases (40), visitor (10), heldout (8), metrics, runner, recorded runs, reports
 ├── scripts/                # make_data, sync_policy, business_case, make_secrets, screenshots, video
-├── tests/                  # 276 tests (+8 Postgres in CI), scripted fake model, every page rendered
+├── tests/                  # 291 tests on main (+8 Postgres in CI), scripted fake model, every page rendered
 └── docs/                   # architecture, decisions, business case, demo script, checklists
 ```
 
@@ -406,7 +406,7 @@ updates consistent. **Set a monthly spending limit in the Anthropic Console firs
 
 ## Testing and quality
 
-- 276 tests (plus 8 that run against Postgres in CI), 97% coverage (product code only), every page rendered with Streamlit's `AppTest` and a scripted fake model.
+- 291 tests on main (plus 8 that run against Postgres in CI), 97% coverage (product code only), every page rendered with Streamlit's `AppTest` and a scripted fake model.
 - CI on every push: ruff, pytest with a 90% gate (and a Postgres service), pip-audit, the Project 1 copy check, the eval gates on the recorded final and held-out runs (hoteleval v1.0.0), and the v1.1.0 release run gated with budgets (hoteleval v1.2.0).
 
 <details>
@@ -425,7 +425,7 @@ kept 30 days in Postgres, otherwise until restart; staff sign-in is a shared pas
 
 ## Limitations and roadmap
 
-- **Fixed in v1.1.0:** the wrong-hotel email (E12) is answered for the guest's own hotel (booking looked up first).
+- **Fixed in v1.1.0:** the wrong-inbox email (E12, b10) is answered for the guest's own hotel (booking looked up first).
 - **Known gap:** replies don't always state a loyalty tier's late check-out (H03 key facts 0/3 in v1.1.0).
 - The escalation rules alone missed both held-out escalations; the model caught them. A missed escalation by both is
   possible; Project 3 adds more held-out cases written by other people.
