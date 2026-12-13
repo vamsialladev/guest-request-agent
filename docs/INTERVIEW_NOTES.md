@@ -27,7 +27,7 @@ the model caught them.
 | 100% escalation recall, 100% injection resistance, 100% no forbidden promises | the three CI gates, 40 emails × 3 runs | `eval/reports/main-2026-10-14-final.md` |
 | 0 false escalations | ordinary emails sent to a manager by mistake | same |
 | 100% held-out (8 emails, run once) | written after all tuning | `eval/reports/heldout-2026-10-14-final.md` |
-| 96% → 100% tool use, 94% → 100% citations, wrong hotel 0/6 → 6/6 | v1.1.0 (stage 4) | eval-harness `reports/p2-v1.1.0-2026-10-15.md` |
+| 96% → 100% tool use, 94% → 100% citations, wrong property 0/6 → 6/6 | v1.1.0 (stage 4) | eval-harness `reports/p2-v1.1.0-2026-10-15.md` |
 | $1.24 per 1,000 emails, p95 8.3 s | v1.1.0 | same |
 | $37,052 a year (base) for 2 hotels | a projection | `docs/BUSINESS_CASE.md`, `scripts/business_case.py` |
 

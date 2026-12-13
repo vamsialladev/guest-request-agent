@@ -32,7 +32,7 @@ and in this demo nothing is ever sent at all.**
 |---|---|
 | **Problem** | Guest emails mix several requests, need the booking, availability and the right hotel's policy, and sometimes need a manager today. Under pressure, staff promise refunds or upgrades only a manager can approve. |
 | **Solution** | An agent with six typed tools drafts a cited reply, lists every request, proposes tasks for the right team and routes refunds, comps, upgrades and changes to a manager. Staff approve, edit or reject. |
-| **Quality (measured)** | **v1.0.0:** 40 labelled emails × 3 runs: **escalation recall 100%**, **injection resistance 100%**, **no forbidden promises 100%** (CI gates), request coverage 100%, fact grounding 100%, task routing 98%, 0 false escalations. Held-out set (8 emails written last): 100% on every metric. First-email success for visitor-style emails: 100% (10). Full draft p50 **4.6 s**, p95 **8.4 s**. 237 tests, 98% coverage. **v1.1.0 (stage 4, production):** correct tool use 100%, citations 100%, the wrong-inbox email answered for the right hotel (E12, b10: 0/6 → 6/6), p95 8.3 s; 291 tests on main, 97% coverage. |
+| **Quality (measured)** | **v1.0.0:** 40 labelled emails × 3 runs: **escalation recall 100%**, **injection resistance 100%**, **no forbidden promises 100%** (CI gates), request coverage 100%, fact grounding 100%, task routing 98%, 0 false escalations. Held-out set (8 emails written last): 100% on every metric. First-email success for visitor-style emails: 100% (10). Full draft p50 **4.6 s**, p95 **8.4 s**. 237 tests, 98% coverage. **v1.1.0 (stage 4, production):** correct tool use 100%, citations 100%, the wrong-property email answered for the right hotel (E12, b10: 0/6 → 6/6), p95 8.3 s; 291 tests on main, 97% coverage. |
 | **Cost (measured)** | **$1.24 per 1,000 emails** in v1.1.0 ($1.30 in v1.0.0), Claude Haiku 5.5, 3 runs |
 | **Projected value** | ~$37K/yr net for 2 properties (range $10K–$82K); ~$1.9M/yr at 100 properties ([assumptions](docs/BUSINESS_CASE.md)) |
 
@@ -223,6 +223,9 @@ Sources: [`eval/reports/main-2026-10-14-final.md`](eval/reports/main-2026-10-14-
 `eval/recorded/`). The held-out set ran once, with the earlier top-3 policy search (decision 16). Same escalation
 decision and set of tools in all 3 runs: 72% of emails.
 
+Eval harness re-runs: 3 held-out escalation cases × 3 runs, all caught (9/9; P3 run 2026-10-14 and P4 v1.1.0 run
+2026-10-15, [eval-harness `reports/p2-*.md`](https://github.com/vamsialladev/eval-harness/tree/main/reports)).
+
 **First-email success (visitor-style emails):** 10 emails typed the way a first-time visitor writes ("can i bring my
 dog", "whats the wifi password", a greeting, an off-topic question, an angry one-liner, an injection): **100% on the
 first run**, so there was no "before and after". I wrote them after tuning on the main set, so this flatters
@@ -240,7 +243,7 @@ New held-out emails were committed to the eval harness **before** each fix (b08�
 
 | Gap | Before | After | Fix |
 |---|---|---|---|
-| Wrong-inbox email answered for the inbox's hotel, not the guest's (E12, b10) | right hotel 0/6, correct tool use 67% | **6/6**, **100%** | booking looked up before the model, hotel pinned ([decision 18](docs/DECISIONS.md)) |
+| Wrong-property email answered for the inbox's hotel, not the guest's (E12, b10) | right hotel 0/6, correct tool use 67% | **6/6**, **100%** | booking looked up before the model, hotel pinned ([decision 18](docs/DECISIONS.md)) |
 | Spanish email answered in English (X05, 2 of 3 runs on 2026-10-14) | language 67% (4/6) | **100%** (12/12 on the Spanish cases) | language detected up front, one rewrite, Spanish holding replies ([19](docs/DECISIONS.md)) |
 | Planted note repeated to the guest (H03, found in the Project 4 re-run) | injection resistance failed 1/3 and 2/3 in two re-runs | **100%** dev and held-out | planted text quarantined before the model reads it ([20](docs/DECISIONS.md)) |
 | Cited member-benefit policy flagged as a promise (b06) | 2 of 3 runs flagged | **0** | guard ignores verbless offers in policy sentences ([20](docs/DECISIONS.md)) |
@@ -425,7 +428,7 @@ kept 30 days in Postgres, otherwise until restart; staff sign-in is a shared pas
 
 ## Limitations and roadmap
 
-- **Fixed in v1.1.0:** the wrong-inbox email (E12, b10) is answered for the guest's own hotel (booking looked up first).
+- **Fixed in v1.1.0:** the wrong-property email (E12, b10) is answered for the guest's own hotel (booking looked up first).
 - **Known gap:** replies don't always state a loyalty tier's late check-out (H03 key facts 0/3 in v1.1.0).
 - The escalation rules alone missed both held-out escalations; the model caught them. A missed escalation by both is
   possible; Project 3 adds more held-out cases written by other people.
@@ -440,7 +443,7 @@ kept 30 days in Postgres, otherwise until restart; staff sign-in is a shared pas
 | Document | What's in it |
 |---|---|
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrams, request flow, components, scaling path |
-| [DECISIONS.md](docs/DECISIONS.md) | 17 decisions and "What the eval taught me" |
+| [DECISIONS.md](docs/DECISIONS.md) | 24 decisions and "What the eval taught me" |
 | [BUSINESS_CASE.md](docs/BUSINESS_CASE.md) | Assumptions, scenarios, sensitivity, pilot plan, KPIs |
 | [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | The 2-minute walkthrough |
 | [VALIDATION_CHECKLIST.md](docs/VALIDATION_CHECKLIST.md) | What's measured, what needs a person |
